@@ -17,7 +17,7 @@ const generateTokens = (userId) => {
 };
 
 const register = async (userData) => {
-  const { email, password, firstName, lastName, address, phonenumber, gender, roleId, positionId } = userData;
+  const { email, password, firstName, lastName, address, phoneNumber, gender, roleId, positionId } = userData;
 
   const existingUser = await User.findOne({ where: { email } });
   if (existingUser) {
@@ -32,7 +32,7 @@ const register = async (userData) => {
     firstName,
     lastName,
     address,
-    phonenumber,
+    phoneNumber,
     gender,
     roleId,
     positionId,

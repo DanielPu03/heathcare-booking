@@ -31,12 +31,12 @@ const User = sequelize.define(
       type: DataTypes.STRING,
       allowNull: true,
     },
-    phonenumber: {
+    phoneNumber: {
       type: DataTypes.STRING(20),
       allowNull: true,
     },
     gender: {
-      type: DataTypes.STRING(10),
+      type: DataTypes.ENUM('M', 'F', 'O'),
       allowNull: true,
     },
     roleId: {

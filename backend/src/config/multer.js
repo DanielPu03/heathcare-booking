@@ -1,39 +1,23 @@
 const multer = require('multer');
 const path = require('path');
-const fs = require('fs');
+const { cloudinary, createCloudinaryStorage } = require('./cloudinary');
 
-const createUploadDir = (dir) => {
-  const uploadPath = path.join(__dirname, '../../uploads', dir);
-  if (!fs.existsSync(uploadPath)) {
-    fs.mkdirSync(uploadPath, { recursive: true });
+// Cloudinary storage for all files
+const cloudinaryStorage = (fieldname) => {
+  let folder = 'general';
+  
+  if (fieldname === 'userImage') {
+    folder = 'users';
+  } else if (fieldname === 'clinicImage') {
+    folder = 'clinics';
+  } else if (fieldname === 'specialtyImage') {
+    folder = 'specialties';
+  } else if (fieldname === 'historyFiles') {
+    folder = 'histories';
   }
-  return uploadPath;
+  
+  return createCloudinaryStorage(folder);
 };
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    let uploadPath = 'uploads';
-    
-    if (file.fieldname === 'userImage') {
-      uploadPath = createUploadDir('users');
-    } else if (file.fieldname === 'clinicImage') {
-      uploadPath = createUploadDir('clinics');
-    } else if (file.fieldname === 'specialtyImage') {
-      uploadPath = createUploadDir('specialties');
-    } else if (file.fieldname === 'historyFiles') {
-      uploadPath = createUploadDir('histories');
-    } else {
-      uploadPath = createUploadDir('general');
-    }
-    
-    cb(null, uploadPath);
-  },
-  filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    const ext = path.extname(file.originalname);
-    cb(null, file.fieldname + '-' + uniqueSuffix + ext);
-  },
-});
 
 const fileFilter = (req, file, cb) => {
   const allowedTypes = /jpeg|jpg|png|gif|pdf|doc|docx/;
@@ -47,8 +31,49 @@ const fileFilter = (req, file, cb) => {
   }
 };
 
+// Upload middleware for images (Cloudinary)
+const uploadImage = (fieldname) => {
+  return multer({
+    storage: cloudinaryStorage(fieldname),
+    limits: {
+      fileSize: 5 * 1024 * 1024, // 5MB limit
+    },
+    fileFilter: (req, file, cb) => {
+      const allowedTypes = /jpeg|jpg|png|gif/;
+      const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+      const mimetype = allowedTypes.test(file.mimetype);
+
+      if (mimetype && extname) {
+        return cb(null, true);
+      } else {
+        cb(new Error('Invalid file type. Only JPEG, JPG, PNG, GIF are allowed for images.'));
+      }
+    },
+  }).single(fieldname);
+};
+
+// Upload middleware for files (Cloudinary)
+const uploadFile = multer({
+  storage: cloudinaryStorage('historyFiles'),
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB limit
+  },
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = /pdf|doc|docx/;
+    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+    const mimetype = allowedTypes.test(file.mimetype);
+
+    if (mimetype && extname) {
+      return cb(null, true);
+    } else {
+      cb(new Error('Invalid file type. Only PDF, DOC, DOCX are allowed for files.'));
+    }
+  },
+});
+
+// Legacy upload (Cloudinary for all)
 const upload = multer({
-  storage: storage,
+  storage: cloudinaryStorage('general'),
   limits: {
     fileSize: 5 * 1024 * 1024, // 5MB limit
   },
@@ -56,3 +81,6 @@ const upload = multer({
 });
 
 module.exports = upload;
+module.exports.uploadImage = uploadImage;
+module.exports.uploadFile = uploadFile;
+module.exports.cloudinary = cloudinary;

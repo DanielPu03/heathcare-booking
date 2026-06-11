@@ -97,7 +97,7 @@ const getBookingsByPatient = async (patientId) => {
       {
         model: User,
         as: 'doctor',
-        attributes: ['id', 'firstName', 'lastName', 'email', 'phonenumber'],
+        attributes: ['id', 'firstName', 'lastName', 'email', 'phoneNumber'],
       },
       {
         model: Payment,
@@ -116,7 +116,7 @@ const getBookingsByDoctor = async (doctorId) => {
       {
         model: User,
         as: 'patient',
-        attributes: ['id', 'firstName', 'lastName', 'email', 'phonenumber'],
+        attributes: ['id', 'firstName', 'lastName', 'email', 'phoneNumber'],
       },
       {
         model: Payment,
@@ -134,12 +134,12 @@ const getBookingById = async (id) => {
       {
         model: User,
         as: 'patient',
-        attributes: ['id', 'firstName', 'lastName', 'email', 'phonenumber'],
+        attributes: ['id', 'firstName', 'lastName', 'email', 'phoneNumber'],
       },
       {
         model: User,
         as: 'doctor',
-        attributes: ['id', 'firstName', 'lastName', 'email', 'phonenumber'],
+        attributes: ['id', 'firstName', 'lastName', 'email', 'phoneNumber'],
       },
       {
         model: Payment,

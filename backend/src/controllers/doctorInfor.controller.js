@@ -2,6 +2,16 @@ const catchAsync = require('../utils/catchAsync');
 const { sendResponse } = require('../utils/response');
 const doctorInforService = require('../services/doctorInfor.service');
 
+const createDoctor = catchAsync(async (req, res) => {
+  const result = await doctorInforService.createDoctor(req.body);
+  sendResponse(res, 201, true, 'Doctor created successfully', result);
+});
+
+const getAllDoctors = catchAsync(async (req, res) => {
+  const doctors = await doctorInforService.getAllDoctors();
+  sendResponse(res, 200, true, 'All doctors retrieved successfully', { doctors });
+});
+
 const getDoctorInforByDoctorId = catchAsync(async (req, res) => {
   const { doctorId } = req.params;
   const doctorInfor = await doctorInforService.getDoctorInforByDoctorId(doctorId);
@@ -26,6 +36,8 @@ const incrementDoctorCount = catchAsync(async (req, res) => {
 });
 
 module.exports = {
+  createDoctor,
+  getAllDoctors,
   getDoctorInforByDoctorId,
   createDoctorInfor,
   updateDoctorInfor,

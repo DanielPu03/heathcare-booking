@@ -14,7 +14,27 @@ const getAllcodeByKeyMap = catchAsync(async (req, res) => {
   sendResponse(res, 200, true, 'Allcode retrieved successfully', { allcode });
 });
 
+const createAllcode = catchAsync(async (req, res) => {
+  const allcode = await allcodeService.createAllcode(req.body);
+  sendResponse(res, 201, true, 'Allcode created successfully', { allcode });
+});
+
+const updateAllcode = catchAsync(async (req, res) => {
+  const { id } = req.params;
+  const allcode = await allcodeService.updateAllcode(id, req.body);
+  sendResponse(res, 200, true, 'Allcode updated successfully', { allcode });
+});
+
+const deleteAllcode = catchAsync(async (req, res) => {
+  const { id } = req.params;
+  const result = await allcodeService.deleteAllcode(id);
+  sendResponse(res, 200, true, result.message, null);
+});
+
 module.exports = {
   getAllcodesByType,
   getAllcodeByKeyMap,
+  createAllcode,
+  updateAllcode,
+  deleteAllcode,
 };

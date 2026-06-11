@@ -1,7 +1,7 @@
 {
   "name": "healthcare-booking-backend",
   "version": "1.0.0",
-  "description": "Backend system for Healthcare Booking Website - BookingCare Model",
+  "description": "Backend Healthcare Booking ",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
@@ -20,24 +20,24 @@
     "sequelize",
     "mysql"
   ],
-  "author": "",
+  "author": "Lê Trung Phú",
   "license": "ISC",
   "dependencies": {
-    "express": "^4.21.2",
-    "sequelize": "^6.37.6",
-    "mysql2": "^3.11.5",
-    "jsonwebtoken": "^9.0.2",
     "bcryptjs": "^2.4.3",
-    "joi": "^17.13.3",
-    "multer": "^1.4.5-lts.1",
-    "nodemailer": "^6.9.16",
-    "swagger-ui-express": "^5.0.1",
-    "yamljs": "^0.3.0",
-    "helmet": "^8.0.0",
-    "express-rate-limit": "^7.5.0",
+    "cloudinary": "^1.41.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
-    "dotenv": "^16.4.7"
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "joi": "^17.13.3",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1",
+    "multer-storage-cloudinary": "^4.0.0",
+    "mysql2": "^3.11.5",
+    "nodemailer": "^6.9.16",
+    "sequelize": "^6.37.6"
   },
   "devDependencies": {
     "nodemon": "^3.1.9",

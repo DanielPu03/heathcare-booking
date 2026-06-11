@@ -2,47 +2,67 @@ const Joi = require('joi');
 
 const registerSchema = Joi.object({
   email: Joi.string().email().required().messages({
-    'string.email': 'Please provide a valid email',
-    'any.required': 'Email is required',
+    'string.email': 'Email không đúng định dạng',
+    'any.required': 'Email là bắt buộc',
+    'string.empty': 'Email không được để trống',
   }),
+
   password: Joi.string().min(6).required().messages({
-    'string.min': 'Password must be at least 6 characters',
-    'any.required': 'Password is required',
+    'string.min': 'Mật khẩu phải có ít nhất 6 ký tự',
+    'any.required': 'Mật khẩu là bắt buộc',
+    'string.empty': 'Mật khẩu không được để trống',
   }),
+
   firstName: Joi.string().min(2).max(100).required().messages({
-    'string.min': 'First name must be at least 2 characters',
-    'string.max': 'First name must not exceed 100 characters',
-    'any.required': 'First name is required',
+    'string.min': 'Tên phải có ít nhất 2 ký tự',
+    'string.max': 'Tên không được vượt quá 100 ký tự',
+    'any.required': 'Tên là bắt buộc',
+    'string.empty': 'Tên không được để trống',
   }),
+
   lastName: Joi.string().min(2).max(100).required().messages({
-    'string.min': 'Last name must be at least 2 characters',
-    'string.max': 'Last name must not exceed 100 characters',
-    'any.required': 'Last name is required',
+    'string.min': 'Họ phải có ít nhất 2 ký tự',
+    'string.max': 'Họ không được vượt quá 100 ký tự',
+    'any.required': 'Họ là bắt buộc',
+    'string.empty': 'Họ không được để trống',
   }),
+
   address: Joi.string().allow('', null),
-  phonenumber: Joi.string().pattern(/^[0-9]{10,11}$/).allow('', null).messages({
-    'string.pattern.base': 'Phone number must be 10-11 digits',
-  }),
+
+  phoneNumber: Joi.string()
+    .pattern(/^[0-9]{10,11}$/)
+    .allow('', null)
+    .messages({
+      'string.pattern.base': 'Số điện thoại phải gồm 10 hoặc 11 chữ số',
+    }),
+
   gender: Joi.string().allow('', null),
+
   roleId: Joi.string().required().messages({
-    'any.required': 'Role ID is required',
+    'any.required': 'Vai trò là bắt buộc',
+    'string.empty': 'Vai trò không được để trống',
   }),
+
   positionId: Joi.string().allow('', null),
 });
 
 const loginSchema = Joi.object({
   email: Joi.string().email().required().messages({
-    'string.email': 'Please provide a valid email',
-    'any.required': 'Email is required',
+    'string.email': 'Email không đúng định dạng',
+    'any.required': 'Email là bắt buộc',
+    'string.empty': 'Email không được để trống',
   }),
+
   password: Joi.string().required().messages({
-    'any.required': 'Password is required',
+    'any.required': 'Mật khẩu là bắt buộc',
+    'string.empty': 'Mật khẩu không được để trống',
   }),
 });
 
 const refreshTokenSchema = Joi.object({
   refreshToken: Joi.string().required().messages({
-    'any.required': 'Refresh token is required',
+    'any.required': 'Refresh Token là bắt buộc',
+    'string.empty': 'Refresh Token không được để trống',
   }),
 });
 

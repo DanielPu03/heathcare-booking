@@ -56,9 +56,6 @@ module.exports = {
       { keyMap: 'PROV3', type: 'PROVINCE', valueEn: 'Da Nang', valueVi: 'Đà Nẵng' },
       { keyMap: 'PROV4', type: 'PROVINCE', valueEn: 'Hai Phong', valueVi: 'Hải Phòng' },
       { keyMap: 'PROV5', type: 'PROVINCE', valueEn: 'Can Tho', valueVi: 'Cần Thơ' },
-      { keyMap: 'PROV6', type: 'PROVINCE', valueEn: 'Nghe An', valueVi: 'Nghệ An' },
-      { keyMap: 'PROV7', type: 'PROVINCE', valueEn: 'Thanh Hoa', valueVi: 'Thanh Hóa' },
-      { keyMap: 'PROV8', type: 'PROVINCE', valueEn: 'Khanh Hoa', valueVi: 'Khánh Hòa' },
 
       // PRICE
       { keyMap: 'PRICE1', type: 'PRICE', valueEn: '100.000 - 200.000 VND', valueVi: '100.000 - 200.000 VND' },

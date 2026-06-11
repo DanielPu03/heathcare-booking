@@ -27,11 +27,11 @@ module.exports = {
       address: {
         type: Sequelize.STRING,
       },
-      phonenumber: {
+      phoneNumber: {
         type: Sequelize.STRING(20),
       },
       gender: {
-        type: Sequelize.STRING(10),
+        type: Sequelize.ENUM('M', 'F', 'O'),
       },
       roleId: {
         type: Sequelize.STRING(10),

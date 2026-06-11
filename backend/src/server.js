@@ -3,9 +3,6 @@ const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const cookieParser = require('cookie-parser');
-const swaggerUi = require('swagger-ui-express');
-const YAML = require('yamljs');
-const path = require('path');
 
 const config = require('./config/config');
 const { testConnection } = require('./config/database');
@@ -13,9 +10,6 @@ const errorHandler = require('./middlewares/errorHandler');
 const validateEnv = require('./config/validateEnv');
 
 const app = express();
-
-// Load Swagger documentation
-const swaggerDocument = YAML.load(path.join(__dirname, '../swagger/swagger.yaml'));
 
 // Security middleware
 app.use(helmet());
@@ -29,8 +23,10 @@ app.use(cors({
 // Rate limiting
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // Limit each IP to 100 requests per windowMs
+  max: config.nodeEnv === 'development' ? 1000 : 100, // Higher limit for development
   message: 'Too many requests from this IP, please try again later.',
+  standardHeaders: true,
+  legacyHeaders: false,
 });
 app.use('/api', limiter);
 
@@ -44,8 +40,17 @@ app.use('/uploads', express.static('uploads'));
 // Cookie parser
 app.use(cookieParser());
 
-// Swagger documentation
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+// Root endpoint
+app.get('/', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Healthcare Booking API',
+    endpoints: {
+      health: '/health',
+      api: '/api',
+    },
+  });
+});
 
 // Health check endpoint
 app.get('/health', (req, res) => {
@@ -57,7 +62,7 @@ app.get('/health', (req, res) => {
 });
 
 // API routes
-app.use('/api/v1', require('./routes'));
+app.use('/api', require('./routes'));
 
 // 404 handler
 app.use((req, res) => {
@@ -76,11 +81,11 @@ const startServer = async () => {
     validateEnv();
     await testConnection();
     app.listen(config.port, () => {
-      console.log(`Server is running on port ${config.port} in ${config.nodeEnv} mode`);
-      console.log(`API Documentation available at http://localhost:${config.port}/api-docs`);
+      console.log(`Server is running on http://localhost:${config.port} in ${config.nodeEnv} mode`);
+      console.log(`API available at http://localhost:${config.port}/api`);
     });
   } catch (error) {
-    console.error('Failed to start server:', error);
+    console.error('Kết nối thất bại', error);
     process.exit(1);
   }
 };
