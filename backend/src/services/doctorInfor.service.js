@@ -21,7 +21,7 @@ const getDoctorInforByDoctorId = async (doctorId) => {
 };
 
 const createDoctorInfor = async (doctorInforData) => {
-  const { doctorId, priceId, provinceId, paymentId, addressClinic, nameClinic, note, count } = doctorInforData;
+  const { doctorId, priceId } = doctorInforData;
 
   const existingInfor = await Doctor_Infor.findOne({ where: { doctorId } });
   if (existingInfor) {
@@ -31,12 +31,6 @@ const createDoctorInfor = async (doctorInforData) => {
   const doctorInfor = await Doctor_Infor.create({
     doctorId,
     priceId,
-    provinceId,
-    paymentId,
-    addressClinic,
-    nameClinic,
-    note,
-    count: count || 0,
   });
 
   return doctorInfor;

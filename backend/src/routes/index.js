@@ -13,6 +13,11 @@ const uploadRoutes = require('./upload.routes');
 const doctorInforRoutes = require('./doctorInfor.routes');
 const markdownRoutes = require('./markdown.routes');
 const historyRoutes = require('./history.routes');
+const prescriptionRoutes = require('./prescription.routes');
+const reviewRoutes = require('./review.routes');
+const doctorClinicSpecialtyRoutes = require('./doctorClinicSpecialty.routes');
+const clinicScheduleRoutes = require('./clinicSchedule.routes');
+const receptionRoutes = require('./reception.routes');
 
 router.use('/auth', authRoutes);
 router.use('/users', userRoutes);
@@ -26,5 +31,10 @@ router.use('/upload', uploadRoutes);
 router.use('/doctor-infor', doctorInforRoutes);
 router.use('/markdowns', markdownRoutes);
 router.use('/histories', historyRoutes);
+router.use('/prescriptions', prescriptionRoutes);
+router.use('/reviews', reviewRoutes);
+router.use('/doctor-clinic-specialties', doctorClinicSpecialtyRoutes);
+router.use('/clinic-schedules', clinicScheduleRoutes);
+router.use('/reception', receptionRoutes);
 
 module.exports = router;

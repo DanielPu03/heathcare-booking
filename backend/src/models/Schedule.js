@@ -14,7 +14,15 @@ const Schedule = sequelize.define(
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Users',
+        model: 'users',
+        key: 'id',
+      },
+    },
+    clinicId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      references: {
+        model: 'clinics',
         key: 'id',
       },
     },
@@ -36,6 +44,16 @@ const Schedule = sequelize.define(
       allowNull: false,
       defaultValue: 0,
     },
+    isLocked: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
+    status: {
+      type: DataTypes.ENUM('AVAILABLE', 'LOCKED', 'FULL', 'EXPIRED'),
+      allowNull: false,
+      defaultValue: 'AVAILABLE',
+    },
     createdAt: {
       type: DataTypes.DATE,
       allowNull: false,
@@ -48,19 +66,23 @@ const Schedule = sequelize.define(
     },
   },
   {
-    tableName: 'Schedules',
+    tableName: 'schedules',
     timestamps: true,
     paranoid: false,
     underscored: false,
     indexes: [
       {
         unique: true,
-        fields: ['doctorId', 'date', 'timeType'],
-        name: 'schedules_doctorId_date_timeType_unique',
+        fields: ['doctorId', 'clinicId', 'date', 'timeType'],
+        name: 'schedules_doctorId_clinicId_date_timeType_unique',
       },
       {
         fields: ['doctorId'],
         name: 'schedules_doctorId_index',
+      },
+      {
+        fields: ['clinicId'],
+        name: 'schedules_clinicId_index',
       },
       {
         fields: ['date'],

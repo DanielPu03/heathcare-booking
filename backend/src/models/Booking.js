@@ -14,7 +14,7 @@ const Booking = sequelize.define(
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Users',
+        model: 'users',
         key: 'id',
       },
     },
@@ -22,7 +22,15 @@ const Booking = sequelize.define(
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Users',
+        model: 'users',
+        key: 'id',
+      },
+    },
+    clinicId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      references: {
+        model: 'clinics',
         key: 'id',
       },
     },
@@ -42,9 +50,63 @@ const Booking = sequelize.define(
       type: DataTypes.TEXT('long'),
       allowNull: true,
     },
+    cancelReason: {
+      type: DataTypes.TEXT('long'),
+      allowNull: true,
+    },
+    patientName: {
+      type: DataTypes.STRING(200),
+      allowNull: true,
+    },
+    patientEmail: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    patientPhone: {
+      type: DataTypes.STRING(20),
+      allowNull: true,
+    },
+    patientDOB: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+    patientGender: {
+      type: DataTypes.STRING(10),
+      allowNull: true,
+    },
+    patientRelationship: {
+      type: DataTypes.STRING(50),
+      allowNull: false,
+      defaultValue: 'SELF',
+    },
+    files: {
+      type: DataTypes.TEXT('long'),
+      allowNull: true,
+    },
     token: {
       type: DataTypes.STRING(255),
       allowNull: true,
+    },
+    bookingCode: {
+      type: DataTypes.STRING(50),
+      allowNull: true,
+    },
+    stt: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
+    parentBookingId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      references: {
+        model: 'bookings',
+        key: 'id',
+      },
+    },
+    isReexamination: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
     },
     createdAt: {
       type: DataTypes.DATE,
@@ -62,7 +124,7 @@ const Booking = sequelize.define(
     },
   },
   {
-    tableName: 'Bookings',
+    tableName: 'bookings',
     timestamps: true,
     paranoid: true,
     underscored: false,

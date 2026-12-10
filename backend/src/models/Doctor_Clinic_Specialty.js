@@ -14,7 +14,7 @@ const Doctor_Clinic_Specialty = sequelize.define(
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Users',
+        model: 'users',
         key: 'id',
       },
     },
@@ -22,7 +22,7 @@ const Doctor_Clinic_Specialty = sequelize.define(
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Clinics',
+        model: 'clinics',
         key: 'id',
       },
     },
@@ -30,9 +30,13 @@ const Doctor_Clinic_Specialty = sequelize.define(
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Specialties',
+        model: 'specialties',
         key: 'id',
       },
+    },
+    roomNumber: {
+      type: DataTypes.STRING(50),
+      allowNull: true,
     },
     createdAt: {
       type: DataTypes.DATE,
@@ -46,7 +50,7 @@ const Doctor_Clinic_Specialty = sequelize.define(
     },
   },
   {
-    tableName: 'Doctor_Clinic_Specialties',
+    tableName: 'doctor_clinic_specialties',
     timestamps: true,
     paranoid: false,
     underscored: false,

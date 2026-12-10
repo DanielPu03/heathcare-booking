@@ -14,7 +14,7 @@ const History = sequelize.define(
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Users',
+        model: 'users',
         key: 'id',
       },
     },
@@ -22,7 +22,7 @@ const History = sequelize.define(
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Users',
+        model: 'users',
         key: 'id',
       },
     },
@@ -30,7 +30,7 @@ const History = sequelize.define(
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Bookings',
+        model: 'bookings',
         key: 'id',
       },
     },
@@ -39,6 +39,22 @@ const History = sequelize.define(
       allowNull: true,
     },
     files: {
+      type: DataTypes.TEXT('long'),
+      allowNull: true,
+    },
+    reexaminationDate: {
+      type: DataTypes.DATEONLY,
+      allowNull: true,
+    },
+    parentHistoryId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      references: {
+        model: 'histories',
+        key: 'id',
+      },
+    },
+    signature: {
       type: DataTypes.TEXT('long'),
       allowNull: true,
     },
@@ -54,7 +70,7 @@ const History = sequelize.define(
     },
   },
   {
-    tableName: 'Histories',
+    tableName: 'histories',
     timestamps: true,
     paranoid: false,
     underscored: false,

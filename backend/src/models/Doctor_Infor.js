@@ -1,5 +1,6 @@
 const { DataTypes } = require('sequelize');
 const { sequelize } = require('../config/database');
+const User = require('./User');
 
 const Doctor_Infor = sequelize.define(
   'Doctor_Infor',
@@ -23,31 +24,6 @@ const Doctor_Infor = sequelize.define(
       type: DataTypes.STRING(10),
       allowNull: true,
     },
-    provinceId: {
-      type: DataTypes.STRING(10),
-      allowNull: true,
-    },
-    paymentId: {
-      type: DataTypes.STRING(10),
-      allowNull: true,
-    },
-    addressClinic: {
-      type: DataTypes.STRING,
-      allowNull: true,
-    },
-    nameClinic: {
-      type: DataTypes.STRING(255),
-      allowNull: true,
-    },
-    note: {
-      type: DataTypes.TEXT('long'),
-      allowNull: true,
-    },
-    count: {
-      type: DataTypes.INTEGER,
-      allowNull: true,
-      defaultValue: 0,
-    },
     createdAt: {
       type: DataTypes.DATE,
       allowNull: false,
@@ -60,7 +36,7 @@ const Doctor_Infor = sequelize.define(
     },
   },
   {
-    tableName: 'Doctor_Infors',
+    tableName: 'doctor_infors',
     timestamps: true,
     paranoid: false,
     underscored: false,

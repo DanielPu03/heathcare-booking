@@ -12,10 +12,9 @@ const Payment = sequelize.define(
     },
     bookingId: {
       type: DataTypes.INTEGER,
-      allowNull: false,
-      unique: true,
+      allowNull: true,
       references: {
-        model: 'Bookings',
+        model: 'bookings',
         key: 'id',
       },
     },
@@ -23,7 +22,7 @@ const Payment = sequelize.define(
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Users',
+        model: 'users',
         key: 'id',
       },
     },
@@ -55,6 +54,14 @@ const Payment = sequelize.define(
       type: DataTypes.DATE,
       allowNull: true,
     },
+    metadata: {
+      type: DataTypes.TEXT('long'),
+      allowNull: true,
+    },
+    expiresAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
     createdAt: {
       type: DataTypes.DATE,
       allowNull: false,
@@ -67,7 +74,7 @@ const Payment = sequelize.define(
     },
   },
   {
-    tableName: 'Payments',
+    tableName: 'payments',
     timestamps: true,
     paranoid: false,
     underscored: false,

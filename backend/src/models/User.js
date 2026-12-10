@@ -31,7 +31,7 @@ const User = sequelize.define(
       type: DataTypes.STRING,
       allowNull: true,
     },
-    phonenumber: {
+    phoneNumber: {
       type: DataTypes.STRING(20),
       allowNull: true,
     },
@@ -50,6 +50,15 @@ const User = sequelize.define(
     image: {
       type: DataTypes.TEXT('long'),
       allowNull: true,
+    },
+    clinicId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
+    status: {
+      type: DataTypes.ENUM('ACTIVE', 'ON_LEAVE', 'BANNED'),
+      allowNull: false,
+      defaultValue: 'ACTIVE',
     },
     refreshToken: {
       type: DataTypes.TEXT('long'),
@@ -71,7 +80,7 @@ const User = sequelize.define(
     },
   },
   {
-    tableName: 'Users',
+    tableName: 'users',
     timestamps: true,
     paranoid: true,
     underscored: false,

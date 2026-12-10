@@ -39,7 +39,7 @@ const Allcode = sequelize.define(
     },
   },
   {
-    tableName: 'Allcodes',
+    tableName: 'allcodes',
     timestamps: true,
     underscored: false,
   }

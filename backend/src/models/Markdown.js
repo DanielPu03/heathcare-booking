@@ -14,7 +14,7 @@ const Markdown = sequelize.define(
       type: DataTypes.INTEGER,
       allowNull: true,
       references: {
-        model: 'Users',
+        model: 'users',
         key: 'id',
       },
     },
@@ -22,7 +22,7 @@ const Markdown = sequelize.define(
       type: DataTypes.INTEGER,
       allowNull: true,
       references: {
-        model: 'Clinics',
+        model: 'clinics',
         key: 'id',
       },
     },
@@ -30,7 +30,7 @@ const Markdown = sequelize.define(
       type: DataTypes.INTEGER,
       allowNull: true,
       references: {
-        model: 'Specialties',
+        model: 'specialties',
         key: 'id',
       },
     },
@@ -58,7 +58,7 @@ const Markdown = sequelize.define(
     },
   },
   {
-    tableName: 'Markdowns',
+    tableName: 'markdowns',
     timestamps: true,
     paranoid: false,
     underscored: false,

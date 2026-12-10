@@ -1,6 +1,8 @@
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const { CloudinaryStorage } = require('multer-storage-cloudinary');
+const cloudinary = require('./cloudinary');
 
 const createUploadDir = (dir) => {
   const uploadPath = path.join(__dirname, '../../uploads', dir);
@@ -10,7 +12,19 @@ const createUploadDir = (dir) => {
   return uploadPath;
 };
 
-const storage = multer.diskStorage({
+const cloudinaryStorage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: {
+    folder: 'healthcare',
+    allowed_formats: ['jpg', 'jpeg', 'png', 'gif'],
+    public_id: (req, file) => {
+      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+      return file.fieldname + '-' + uniqueSuffix;
+    },
+  },
+});
+
+const localStorage = multer.diskStorage({
   destination: (req, file, cb) => {
     let uploadPath = 'uploads';
     
@@ -35,6 +49,10 @@ const storage = multer.diskStorage({
   },
 });
 
+const storage = process.env.CLOUDINARY_CLOUD_NAME ? cloudinaryStorage : localStorage;
+
+const historyFileStorage = localStorage;
+
 const fileFilter = (req, file, cb) => {
   const allowedTypes = /jpeg|jpg|png|gif|pdf|doc|docx/;
   const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
@@ -50,9 +68,18 @@ const fileFilter = (req, file, cb) => {
 const upload = multer({
   storage: storage,
   limits: {
-    fileSize: 5 * 1024 * 1024, // 5MB limit
+    fileSize: 5 * 1024 * 1024, 
+  },
+  fileFilter: fileFilter,
+});
+
+const uploadHistoryFiles = multer({
+  storage: historyFileStorage,
+  limits: {
+    fileSize: 50 * 1024 * 1024,
   },
   fileFilter: fileFilter,
 });
 
 module.exports = upload;
+module.exports.uploadHistoryFiles = uploadHistoryFiles;

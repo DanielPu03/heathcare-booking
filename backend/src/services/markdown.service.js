@@ -4,18 +4,7 @@ const AppError = require('../utils/AppError');
 const getMarkdownByDoctorId = async (doctorId) => {
   const markdown = await Markdown.findOne({
     where: { doctorId },
-    include: [
-      {
-        model: User,
-        as: 'doctor',
-        attributes: ['id', 'firstName', 'lastName'],
-      },
-    ],
   });
-
-  if (!markdown) {
-    throw new AppError('Markdown not found', 404);
-  }
 
   return markdown;
 };
@@ -61,11 +50,21 @@ const getMarkdownBySpecialtyId = async (specialtyId) => {
 const createMarkdown = async (markdownData) => {
   const { doctorId, clinicId, specialtyId, contentHTML, contentMarkdown, description } = markdownData;
 
+  // Auto-generate HTML from Markdown if not provided
+  let htmlContent = contentHTML;
+  if (!htmlContent && contentMarkdown) {
+    htmlContent = contentMarkdown
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/`(.*?)`/g, '<code>$1</code>')
+      .replace(/\n/g, '<br>');
+  }
+
   const markdown = await Markdown.create({
     doctorId,
     clinicId,
     specialtyId,
-    contentHTML,
+    contentHTML: htmlContent,
     contentMarkdown,
     description,
   });
@@ -79,7 +78,22 @@ const updateMarkdown = async (id, updateData) => {
     throw new AppError('Markdown not found', 404);
   }
 
-  await markdown.update(updateData);
+  // Auto-generate HTML from Markdown if contentMarkdown is provided but contentHTML is not
+  const { contentMarkdown, contentHTML, ...otherData } = updateData;
+  let htmlContent = contentHTML;
+  if (!htmlContent && contentMarkdown) {
+    htmlContent = contentMarkdown
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/`(.*?)`/g, '<code>$1</code>')
+      .replace(/\n/g, '<br>');
+  }
+
+  await markdown.update({
+    ...otherData,
+    contentMarkdown,
+    contentHTML: htmlContent,
+  });
   return markdown;
 };
 

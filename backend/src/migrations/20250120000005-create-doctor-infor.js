@@ -21,25 +21,6 @@ module.exports = {
       priceId: {
         type: Sequelize.STRING(10),
       },
-      provinceId: {
-        type: Sequelize.STRING(10),
-      },
-      paymentId: {
-        type: Sequelize.STRING(10),
-      },
-      addressClinic: {
-        type: Sequelize.STRING,
-      },
-      nameClinic: {
-        type: Sequelize.STRING(255),
-      },
-      note: {
-        type: Sequelize.TEXT,
-      },
-      count: {
-        type: Sequelize.INTEGER,
-        defaultValue: 0,
-      },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE,

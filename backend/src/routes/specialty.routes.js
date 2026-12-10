@@ -12,5 +12,6 @@ router.post('/', protect, restrictTo('R1'), validate(createSpecialtySchema), spe
 router.patch('/:id', protect, restrictTo('R1'), validate(updateSpecialtySchema), specialtyController.updateSpecialty);
 router.patch('/:id/image', protect, restrictTo('R1'), upload.single('specialtyImage'), specialtyController.updateSpecialty);
 router.delete('/:id', protect, restrictTo('R1'), specialtyController.deleteSpecialty);
+router.post('/:id/restore', protect, restrictTo('R1'), specialtyController.restoreSpecialty);
 
 module.exports = router;

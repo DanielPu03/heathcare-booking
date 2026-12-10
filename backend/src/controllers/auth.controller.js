@@ -10,7 +10,7 @@ const register = catchAsync(async (req, res) => {
     httpOnly: true,
     secure: config.nodeEnv === 'production',
     sameSite: 'strict',
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    maxAge: 7 * 24 * 60 * 60 * 1000, 
   });
 
   sendResponse(res, 201, true, 'Registration successful', {
@@ -27,7 +27,7 @@ const login = catchAsync(async (req, res) => {
     httpOnly: true,
     secure: config.nodeEnv === 'production',
     sameSite: 'strict',
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    maxAge: 7 * 24 * 60 * 60 * 1000, 
   });
 
   sendResponse(res, 200, true, 'Login successful', {
@@ -48,7 +48,7 @@ const refreshToken = catchAsync(async (req, res) => {
     httpOnly: true,
     secure: config.nodeEnv === 'production',
     sameSite: 'strict',
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    maxAge: 7 * 24 * 60 * 60 * 1000, 
   });
 
   sendResponse(res, 200, true, 'Token refreshed successfully', {
@@ -70,10 +70,24 @@ const getMe = catchAsync(async (req, res) => {
   });
 });
 
+const forgotPassword = catchAsync(async (req, res) => {
+  const { email } = req.body;
+  const result = await authService.forgotPassword(email);
+  sendResponse(res, 200, true, 'Password reset email sent', result);
+});
+
+const resetPassword = catchAsync(async (req, res) => {
+  const { token, password } = req.body;
+  const result = await authService.resetPassword(token, password);
+  sendResponse(res, 200, true, 'Password reset successful', result);
+});
+
 module.exports = {
   register,
   login,
   refreshToken,
   logout,
   getMe,
+  forgotPassword,
+  resetPassword,
 };

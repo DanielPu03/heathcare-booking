@@ -14,6 +14,12 @@ const getHistoriesByDoctorId = catchAsync(async (req, res) => {
   sendResponse(res, 200, true, 'Histories retrieved successfully', { histories });
 });
 
+const getHistoryByBookingId = catchAsync(async (req, res) => {
+  const { bookingId } = req.params;
+  const history = await historyService.getHistoryByBookingId(bookingId);
+  sendResponse(res, 200, true, 'History retrieved successfully', { history });
+});
+
 const getHistoryById = catchAsync(async (req, res) => {
   const { id } = req.params;
   const history = await historyService.getHistoryById(id);
@@ -40,6 +46,7 @@ const deleteHistory = catchAsync(async (req, res) => {
 module.exports = {
   getHistoriesByPatientId,
   getHistoriesByDoctorId,
+  getHistoryByBookingId,
   getHistoryById,
   createHistory,
   updateHistory,

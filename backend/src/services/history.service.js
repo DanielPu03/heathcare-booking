@@ -1,4 +1,4 @@
-const { History, User, Booking } = require('../models');
+const { History, User, Booking, Prescription, Doctor_Infor, Specialty, Clinic, Payment, Allcode } = require('../models');
 const AppError = require('../utils/AppError');
 
 const getHistoriesByPatientId = async (patientId) => {
@@ -7,13 +7,17 @@ const getHistoriesByPatientId = async (patientId) => {
     include: [
       {
         model: User,
-        as: 'doctor',
-        attributes: ['id', 'firstName', 'lastName', 'email', 'phonenumber'],
+        as: 'historyDoctor',
+        attributes: ['id', 'firstName', 'lastName', 'email', 'phoneNumber'],
       },
       {
         model: Booking,
         as: 'booking',
-        attributes: ['id', 'date', 'timeType', 'statusId'],
+        attributes: ['id', 'date', 'timeType', 'statusId', 'reason'],
+      },
+      {
+        model: Prescription,
+        as: 'prescription',
       },
     ],
     order: [['createdAt', 'DESC']],
@@ -28,12 +32,71 @@ const getHistoriesByDoctorId = async (doctorId) => {
       {
         model: User,
         as: 'patient',
-        attributes: ['id', 'firstName', 'lastName', 'email', 'phonenumber'],
+        attributes: ['id', 'firstName', 'lastName', 'email', 'phoneNumber', 'gender'],
+      },
+      {
+        model: User,
+        as: 'historyDoctor',
+        attributes: ['id', 'firstName', 'lastName', 'email', 'phoneNumber'],
+        include: [
+          {
+            model: Doctor_Infor,
+            as: 'doctorInfor',
+            include: [
+              {
+                model: Allcode,
+                as: 'priceData',
+                foreignKey: 'priceId',
+              },
+            ],
+          },
+          {
+            model: Specialty,
+            as: 'specialties',
+            attributes: ['id', 'name'],
+            through: { attributes: [] },
+          },
+        ],
       },
       {
         model: Booking,
         as: 'booking',
-        attributes: ['id', 'date', 'timeType', 'statusId'],
+        attributes: ['id', 'date', 'timeType', 'statusId', 'reason', 'bookingCode', 'token'],
+        include: [
+          {
+            model: Clinic,
+            as: 'clinic',
+            attributes: ['id', 'name', 'address'],
+          },
+          {
+            model: Payment,
+            as: 'payment',
+          },
+        ],
+      },
+      {
+        model: Prescription,
+        as: 'prescription',
+      },
+      {
+        model: History,
+        as: 'parentHistory',
+        include: [
+          {
+            model: User,
+            as: 'patient',
+            attributes: ['id', 'firstName', 'lastName', 'email', 'phoneNumber', 'gender'],
+          },
+          {
+            model: User,
+            as: 'historyDoctor',
+            attributes: ['id', 'firstName', 'lastName', 'email', 'phoneNumber'],
+          },
+          {
+            model: Prescription,
+            as: 'prescription',
+          },
+        ],
       },
     ],
     order: [['createdAt', 'DESC']],
@@ -47,17 +110,21 @@ const getHistoryById = async (id) => {
       {
         model: User,
         as: 'patient',
-        attributes: ['id', 'firstName', 'lastName', 'email', 'phonenumber'],
+        attributes: ['id', 'firstName', 'lastName', 'email', 'phoneNumber'],
       },
       {
         model: User,
         as: 'doctor',
-        attributes: ['id', 'firstName', 'lastName', 'email', 'phonenumber'],
+        attributes: ['id', 'firstName', 'lastName', 'email', 'phoneNumber'],
       },
       {
         model: Booking,
         as: 'booking',
         attributes: ['id', 'date', 'timeType', 'statusId'],
+      },
+      {
+        model: Prescription,
+        as: 'prescription',
       },
     ],
   });
@@ -69,8 +136,103 @@ const getHistoryById = async (id) => {
   return history;
 };
 
+const getHistoryByBookingId = async (bookingId) => {
+  const history = await History.findOne({
+    where: { bookingId },
+    include: [
+      {
+        model: User,
+        as: 'patient',
+        attributes: ['id', 'firstName', 'lastName', 'email', 'phoneNumber', 'gender'],
+      },
+      {
+        model: User,
+        as: 'historyDoctor',
+        attributes: ['id', 'firstName', 'lastName', 'email', 'phoneNumber'],
+        include: [
+          {
+            model: Doctor_Infor,
+            as: 'doctorInfor',
+            include: [
+              {
+                model: Allcode,
+                as: 'priceData',
+                foreignKey: 'priceId',
+              },
+            ],
+          },
+          {
+            model: Specialty,
+            as: 'specialties',
+            attributes: ['id', 'name'],
+            through: { attributes: [] },
+          },
+        ],
+      },
+      {
+        model: Booking,
+        as: 'booking',
+        attributes: ['id', 'date', 'timeType', 'statusId', 'reason'],
+        include: [
+          {
+            model: Clinic,
+            as: 'clinic',
+            attributes: ['id', 'name', 'address'],
+          },
+          {
+            model: Payment,
+            as: 'payment',
+          },
+        ],
+      },
+      {
+        model: Prescription,
+        as: 'prescription',
+      },
+      {
+        model: History,
+        as: 'parentHistory',
+        include: [
+          {
+            model: User,
+            as: 'patient',
+            attributes: ['id', 'firstName', 'lastName', 'email', 'phoneNumber', 'gender'],
+          },
+          {
+            model: User,
+            as: 'historyDoctor',
+            attributes: ['id', 'firstName', 'lastName', 'email', 'phoneNumber'],
+          },
+          {
+            model: Prescription,
+            as: 'prescription',
+          },
+        ],
+      },
+    ],
+  });
+
+  if (history) {
+    return history.toJSON();
+  }
+
+  return history;
+};
+
 const createHistory = async (historyData) => {
-  const { patientId, doctorId, bookingId, description, files } = historyData;
+  const { patientId, doctorId, bookingId, description, files, reexaminationDate, signature } = historyData;
+
+  // Auto-link to previous history if this is a re-examination booking
+  let parentHistoryId = null;
+  const booking = await Booking.findByPk(bookingId);
+  if (booking && booking.isReexamination && booking.parentBookingId) {
+    const parentHistory = await History.findOne({
+      where: { bookingId: booking.parentBookingId },
+    });
+    if (parentHistory) {
+      parentHistoryId = parentHistory.id;
+    }
+  }
 
   const history = await History.create({
     patientId,
@@ -78,6 +240,9 @@ const createHistory = async (historyData) => {
     bookingId,
     description,
     files,
+    reexaminationDate,
+    parentHistoryId,
+    signature,
   });
 
   return history;
@@ -107,6 +272,7 @@ module.exports = {
   getHistoriesByPatientId,
   getHistoriesByDoctorId,
   getHistoryById,
+  getHistoryByBookingId,
   createHistory,
   updateHistory,
   deleteHistory,

@@ -1,37 +1,30 @@
 openapi: 3.0.0
 info:
   title: Healthcare Booking API
-  description: Backend API for Healthcare Booking Website - BookingCare Model
+  description: Backend API for Healthcare Booking Website
   version: 1.0.0
-  contact:
-    name: Healthcare Booking Team
-    email: support@healthcare-booking.com
 
 servers:
-  - url: http://localhost:5000/api/v1
+  - url: http://localhost:5000
     description: Development server
-  - url: https://api.healthcare-booking.com/api/v1
-    description: Production server
 
 tags:
   - name: Auth
     description: Authentication endpoints
   - name: Users
     description: User management endpoints
+  - name: Allcodes
+    description: Allcode management endpoints
   - name: Clinics
     description: Clinic management endpoints
   - name: Specialties
     description: Specialty management endpoints
-  - name: Doctors
-    description: Doctor management endpoints
   - name: Schedules
     description: Schedule management endpoints
   - name: Bookings
     description: Booking management endpoints
   - name: Payments
     description: Payment management endpoints
-  - name: Allcodes
-    description: Allcode management endpoints
   - name: Upload
     description: File upload endpoints
   - name: Doctor Info
@@ -42,32 +35,7 @@ tags:
     description: Medical history endpoints
 
 paths:
-  /health:
-    get:
-      summary: Health check endpoint
-      description: Check if the server is running
-      tags:
-        - Health
-      responses:
-        '200':
-          description: Server is running
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  message:
-                    type: string
-                  data:
-                    type: object
-                    properties:
-                      timestamp:
-                        type: string
-                        format: date-time
-
-  /auth/register:
+  /api/auth/register:
     post:
       summary: Register a new user
       tags:
@@ -93,7 +61,7 @@ paths:
                   type: string
                 address:
                   type: string
-                phonenumber:
+                phoneNumber:
                   type: string
                 gender:
                   type: string
@@ -105,7 +73,7 @@ paths:
         '400':
           description: Bad request
 
-  /auth/login:
+  /api/auth/login:
     post:
       summary: Login user
       tags:
@@ -128,7 +96,7 @@ paths:
         '401':
           description: Invalid credentials
 
-  /auth/refresh-token:
+  /api/auth/refresh-token:
     post:
       summary: Refresh access token
       tags:
@@ -139,7 +107,7 @@ paths:
         '401':
           description: Invalid refresh token
 
-  /auth/logout:
+  /api/auth/logout:
     post:
       summary: Logout user
       tags:
@@ -150,7 +118,7 @@ paths:
         '200':
           description: Logout successful
 
-  /auth/me:
+  /api/auth/me:
     get:
       summary: Get current user
       tags:
@@ -161,7 +129,7 @@ paths:
         '200':
           description: User retrieved successfully
 
-  /users/doctors:
+  /api/users/doctors:
     get:
       summary: Get all doctors
       tags:
@@ -170,7 +138,117 @@ paths:
         '200':
           description: Doctors retrieved successfully
 
-  /bookings:
+  /api/users/doctors/{id}:
+    get:
+      summary: Get doctor by ID
+      tags:
+        - Users
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Doctor retrieved successfully
+
+  /api/users/me:
+    get:
+      summary: Get current user profile
+      tags:
+        - Users
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User profile retrieved successfully
+
+  /api/users/{id}:
+    get:
+      summary: Get user by ID
+      tags:
+        - Users
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: User retrieved successfully
+
+  /api/users/{id}:
+    patch:
+      summary: Update user
+      tags:
+        - Users
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: User updated successfully
+
+  /api/users/{id}/image:
+    patch:
+      summary: Update user image
+      tags:
+        - Users
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                userImage:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: User image updated successfully
+
+  /api/users/change-password:
+    patch:
+      summary: Change password
+      tags:
+        - Users
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Password changed successfully
+
+  /api/bookings:
     post:
       summary: Create a new booking
       tags:
@@ -191,7 +269,11 @@ paths:
                   format: date
                 timeType:
                   type: string
+                statusId:
+                  type: string
                 reason:
+                  type: string
+                token:
                   type: string
       responses:
         '201':
@@ -210,9 +292,145 @@ paths:
         '200':
           description: Bookings retrieved successfully
 
-  /upload/user-image:
+  /bookings/doctor-bookings:
+    get:
+      summary: Get doctor bookings
+      tags:
+        - Bookings
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Bookings retrieved successfully
+
+  /bookings/{id}:
+    get:
+      summary: Get booking by ID
+      tags:
+        - Bookings
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Booking retrieved successfully
+
+  /bookings/{id}/status:
+    patch:
+      summary: Update booking status
+      tags:
+        - Bookings
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Booking status updated successfully
+
+  /bookings/{id}/cancel:
+    patch:
+      summary: Cancel booking
+      tags:
+        - Bookings
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Booking cancelled successfully
+
+  /api/payments/booking/{bookingId}:
+    get:
+      summary: Get payment by booking ID
+      tags:
+        - Payments
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Payment retrieved successfully
+
+  /api/payments/my-payments:
+    get:
+      summary: Get my payments
+      tags:
+        - Payments
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Payments retrieved successfully
+
+  /api/payments/{id}/status:
+    patch:
+      summary: Update payment status
+      tags:
+        - Payments
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Payment status updated successfully
+
+  /api/payments/{id}/refund:
+    patch:
+      summary: Process refund
+      tags:
+        - Payments
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Refund processed successfully
+
+  /api/upload/single:
     post:
-      summary: Upload user image
+      summary: Upload single file
       tags:
         - Upload
       security:
@@ -224,41 +442,285 @@ paths:
             schema:
               type: object
               properties:
-                userImage:
+                file:
                   type: string
                   format: binary
       responses:
         '200':
           description: File uploaded successfully
 
-  /allcodes:
+  /api/upload/cloudinary:
+    post:
+      summary: Upload file to cloudinary
+      tags:
+        - Upload
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: File uploaded successfully
+
+  /api/upload/clinic-image:
+    post:
+      summary: Upload clinic image
+      tags:
+        - Upload
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                clinicImage:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: File uploaded successfully
+
+  /api/upload/specialty-image:
+    post:
+      summary: Upload specialty image
+      tags:
+        - Upload
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                specialtyImage:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: File uploaded successfully
+
+  /api/upload/history-files:
+    post:
+      summary: Upload history files
+      tags:
+        - Upload
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                historyFiles:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        '200':
+          description: Files uploaded successfully
+
+  /api/allcodes/{keyMap}:
     get:
-      summary: Get allcodes by type
+      summary: Get allcode by keyMap
       tags:
         - Allcodes
       security:
         - bearerAuth: []
       parameters:
-        - name: type
-          in: query
+        - name: keyMap
+          in: path
+          required: true
           schema:
             type: string
       responses:
         '200':
-          description: Allcodes retrieved successfully
+          description: Allcode retrieved successfully
 
-  /clinics:
+  /api/clinics/{id}:
     get:
-      summary: Get all clinics
+      summary: Get clinic by ID
       tags:
         - Clinics
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       responses:
         '200':
-          description: Clinics retrieved successfully
-    post:
-      summary: Create a new clinic
+          description: Clinic retrieved successfully
+
+  /api/clinics/{id}:
+    patch:
+      summary: Update clinic
       tags:
         - Clinics
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Clinic updated successfully
+
+  /api/clinics/{id}/image:
+    patch:
+      summary: Update clinic image
+      tags:
+        - Clinics
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                clinicImage:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Clinic image updated successfully
+
+  /api/clinics/{id}:
+    delete:
+      summary: Delete clinic
+      tags:
+        - Clinics
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Clinic deleted successfully
+
+  /api/specialties/{id}:
+    get:
+      summary: Get specialty by ID
+      tags:
+        - Specialties
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Specialty retrieved successfully
+
+  /api/specialties/{id}:
+    patch:
+      summary: Update specialty
+      tags:
+        - Specialties
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Specialty updated successfully
+
+  /api/specialties/{id}/image:
+    patch:
+      summary: Update specialty image
+      tags:
+        - Specialties
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                specialtyImage:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Specialty image updated successfully
+
+  /api/specialties/{id}:
+    delete:
+      summary: Delete specialty
+      tags:
+        - Specialties
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Specialty deleted successfully
+
+  /api/schedules/bulk:
+    post:
+      summary: Bulk create schedules
+      tags:
+        - Schedules
       security:
         - bearerAuth: []
       requestBody:
@@ -266,74 +728,35 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                name:
-                  type: string
-                address:
-                  type: string
-                description:
-                  type: string
-                image:
-                  type: string
+              type: array
+              items:
+                type: object
       responses:
         '201':
-          description: Clinic created successfully
+          description: Schedules created successfully
 
-  /specialties:
-    get:
-      summary: Get all specialties
-      tags:
-        - Specialties
-      responses:
-        '200':
-          description: Specialties retrieved successfully
-    post:
-      summary: Create a new specialty
-      tags:
-        - Specialties
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                name:
-                  type: string
-                description:
-                  type: string
-                image:
-                  type: string
-      responses:
-        '201':
-          description: Specialty created successfully
-
-  /schedules:
-    get:
-      summary: Get schedules by doctor and date
+  /api/schedules/{id}:
+    delete:
+      summary: Delete schedule
       tags:
         - Schedules
       security:
         - bearerAuth: []
       parameters:
-        - name: doctorId
-          in: query
+        - name: id
+          in: path
+          required: true
           schema:
             type: integer
-        - name: date
-          in: query
-          schema:
-            type: string
       responses:
         '200':
-          description: Schedules retrieved successfully
+          description: Schedule deleted successfully
+
+  /api/doctor-infor:
     post:
-      summary: Create a new schedule
+      summary: Create doctor information
       tags:
-        - Schedules
+        - Doctor Info
       security:
         - bearerAuth: []
       requestBody:
@@ -345,22 +768,54 @@ paths:
               properties:
                 doctorId:
                   type: integer
-                date:
+                priceId:
                   type: string
-                  format: date
-                timeType:
+                provinceId:
                   type: string
-                maxNumber:
+                paymentId:
+                  type: string
+                addressClinic:
+                  type: string
+                nameClinic:
+                  type: string
+                note:
+                  type: string
+                count:
                   type: integer
       responses:
         '201':
-          description: Schedule created successfully
+          description: Doctor information created successfully
 
-  /doctor-infor/doctor/{doctorId}:
-    get:
-      summary: Get doctor information
+  /api/doctor-infor/doctor/{doctorId}:
+    patch:
+      summary: Update doctor information
       tags:
         - Doctor Info
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: doctorId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Doctor information updated successfully
+
+  /api/doctor-infor/doctor/{doctorId}/increment:
+    patch:
+      summary: Increment doctor count
+      tags:
+        - Doctor Info
+      security:
+        - bearerAuth: []
       parameters:
         - name: doctorId
           in: path
@@ -369,15 +824,15 @@ paths:
             type: integer
       responses:
         '200':
-          description: Doctor information retrieved successfully
+          description: Doctor count incremented successfully
 
-  /markdowns/doctor/{doctorId}:
+  /api/markdowns/clinic/{clinicId}:
     get:
-      summary: Get markdown by doctor
+      summary: Get markdown by clinic
       tags:
         - Markdowns
       parameters:
-        - name: doctorId
+        - name: clinicId
           in: path
           required: true
           schema:
@@ -386,15 +841,100 @@ paths:
         '200':
           description: Markdown retrieved successfully
 
-  /histories/patient/{patientId}:
+  /api/markdowns/specialty/{specialtyId}:
     get:
-      summary: Get patient histories
+      summary: Get markdown by specialty
+      tags:
+        - Markdowns
+      parameters:
+        - name: specialtyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Markdown retrieved successfully
+
+  /api/markdowns:
+    post:
+      summary: Create markdown
+      tags:
+        - Markdowns
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                doctorId:
+                  type: integer
+                clinicId:
+                  type: integer
+                specialtyId:
+                  type: integer
+                contentHTML:
+                  type: string
+                contentMarkdown:
+                  type: string
+                description:
+                  type: string
+      responses:
+        '201':
+          description: Markdown created successfully
+
+  /api/markdowns/{id}:
+    patch:
+      summary: Update markdown
+      tags:
+        - Markdowns
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Markdown updated successfully
+
+  /api/markdowns/{id}:
+    delete:
+      summary: Delete markdown
+      tags:
+        - Markdowns
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Markdown deleted successfully
+
+  /api/histories/doctor/{doctorId}:
+    get:
+      summary: Get doctor histories
       tags:
         - Histories
       security:
         - bearerAuth: []
       parameters:
-        - name: patientId
+        - name: doctorId
           in: path
           required: true
           schema:
@@ -403,8 +943,239 @@ paths:
         '200':
           description: Histories retrieved successfully
 
+  /api/histories/{id}:
+    get:
+      summary: Get history by ID
+      tags:
+        - Histories
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: History retrieved successfully
+
+  /api/histories:
+    post:
+      summary: Create history
+      tags:
+        - Histories
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                patientId:
+                  type: integer
+                doctorId:
+                  type: integer
+                bookingId:
+                  type: integer
+                description:
+                  type: string
+                files:
+                  type: string
+      responses:
+        '201':
+          description: History created successfully
+
+  /api/histories/{id}:
+    patch:
+      summary: Update history
+      tags:
+        - Histories
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: History updated successfully
+
+  /api/histories/{id}:
+    delete:
+      summary: Delete history
+      tags:
+        - Histories
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: History deleted successfully
+
 components:
   schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        address:
+          type: string
+        phoneNumber:
+          type: string
+        gender:
+          type: string
+          enum: [M, F, O]
+        roleId:
+          type: string
+        positionId:
+          type: string
+        image:
+          type: string
+
+    Booking:
+      type: object
+      properties:
+        id:
+          type: integer
+        patientId:
+          type: integer
+        doctorId:
+          type: integer
+        date:
+          type: string
+          format: date
+        timeType:
+          type: string
+        statusId:
+          type: string
+        reason:
+          type: string
+        token:
+          type: string
+
+    Payment:
+      type: object
+      properties:
+        id:
+          type: integer
+        bookingId:
+          type: integer
+        patientId:
+          type: integer
+        amount:
+          type: number
+          format: decimal
+        paymentMethod:
+          type: string
+        paymentStatus:
+          type: string
+        transactionCode:
+          type: string
+        paidAt:
+          type: string
+          format: date-time
+        refundStatus:
+          type: string
+        refundAt:
+          type: string
+          format: date-time
+
+    Schedule:
+      type: object
+      properties:
+        id:
+          type: integer
+        doctorId:
+          type: integer
+        date:
+          type: string
+          format: date
+        timeType:
+          type: string
+        maxNumber:
+          type: integer
+        currentNumber:
+          type: integer
+
+    DoctorInfor:
+      type: object
+      properties:
+        id:
+          type: integer
+        doctorId:
+          type: integer
+        priceId:
+          type: string
+        provinceId:
+          type: string
+        paymentId:
+          type: string
+        addressClinic:
+          type: string
+        nameClinic:
+          type: string
+        note:
+          type: string
+        count:
+          type: integer
+
+    Markdown:
+      type: object
+      properties:
+        id:
+          type: integer
+        doctorId:
+          type: integer
+        clinicId:
+          type: integer
+        specialtyId:
+          type: integer
+        contentHTML:
+          type: string
+        contentMarkdown:
+          type: string
+        description:
+          type: string
+
+    History:
+      type: object
+      properties:
+        id:
+          type: integer
+        patientId:
+          type: integer
+        doctorId:
+          type: integer
+        bookingId:
+          type: integer
+        description:
+          type: string
+        files:
+          type: string
+
     ErrorResponse:
       type: object
       properties:

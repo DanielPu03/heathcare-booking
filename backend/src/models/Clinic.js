@@ -42,7 +42,7 @@ const Clinic = sequelize.define(
     },
   },
   {
-    tableName: 'Clinics',
+    tableName: 'clinics',
     timestamps: true,
     paranoid: true,
     underscored: false,
